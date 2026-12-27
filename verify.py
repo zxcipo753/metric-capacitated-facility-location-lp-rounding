@@ -1,6 +1,6 @@
 """Exact tests for the 117/25 bound. Python 3.9+, standard library.
 The simplex, cut, fill, block, integral DP, and several adversarial fixtures
-are adapted from the supplied M3_Q95_141_METRIC_CAPACITATED_FACILITY verifier.
+are adapted from an earlier verifier for capacitated facility location.
 There are no runtime dependencies on its files."""
 import os
 os.environ["OMP_NUM_THREADS"] = "1"

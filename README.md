@@ -37,3 +37,7 @@ PASS. Exact 117/25 checks, rounding, cuts and gap witnesses.
 The eight capacity polynomials and fourteen transformed coefficients certify inequalities over the stated intervals. The remaining checks are finite. They include 46,208 fill comparisons, 185 rounding runs, 6,144 opening patterns and 8,460 integral partial assignments for the lower-bound family. The verifier uses small LPs, enumeration and subset dynamic programming. It does not implement the general ellipsoid algorithm or provide a formal verification of the paper.
 
 To build the self-contained manuscript, run `tectonic main.tex`. A locally rebuilt PDF may have a different checksum. The preferred preprint citation is in [CITATION.cff](CITATION.cff).
+
+## Lean 4 companion archive (partial formalization)
+
+Version `1.0.1` adds the Stage-1 Lean 4 companion archive `metric-cfl-468-lean4-v101.tar.gz`, verified across four independent kernel gates without custom axioms (138 audited root declarations; see `SCOPE.md` inside the archive for the exact boundary between formalized and analytic results).
