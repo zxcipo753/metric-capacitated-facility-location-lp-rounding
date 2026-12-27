@@ -1,0 +1,919 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in,top=.94in,bottom=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage[hidelinks,pdfauthor={Qian Peng and Peiwei Wu},
+ pdftitle={A Deterministic 4.68-Approximation for Hard-Capacitated Metric Facility Location by LP Rounding}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\MFN}{\mathrm{MFN}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\master}{\mathcal P}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\title{A Deterministic 4.68-Approximation for\\
+Hard-Capacitated Metric Facility Location\\
+by LP Rounding}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}
+\and Peiwei Wu}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a deterministic polynomial-time algorithm for metric facility location
+with nonuniform hard capacities and arbitrary nonnegative opening costs.
+For explicitly listed unit clients, the algorithm returns an integral solution
+of cost at most $117/25=4.68$ times the optimum of the multicommodity flow
+relaxation of An, Singh and Svensson. It respects every capacity.
+At sites with small fractional openings, the algorithm offers direct
+service before transferring any load. Only sites left closed contribute
+to the transfer budget. We weight transfers by the demand each client still needs. A capacity
+reservation allows both types of service at a directly opened site.
+We bound the general integrality gap between $2$ and $4.68$ and determine
+it exactly for additive client-to-site distances.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a free facility can serve all but one of $n$ clients. The ordinary
+assignment LP can buy a $1/n$ share of a second facility of capacity $n$
+and send it a $1/n$ share of each client. An integral solution must pay
+the full second fee. Fixing a provisional assignment of $n-1$ clients to
+the free site exposes the missing unit. The difficulty is that the best
+client to send elsewhere may already be in the provisional assignment.
+
+An, Singh and Svensson~\cite{ASS} introduced a multicommodity flow network
+relaxation (MFN) that permits such assignments to be revised along alternating
+paths. Their FOCS 2014 result gave a constant gap bound of $288$.
+Kao~\cite{Kao} reduced the LP rounding bound to
+$(10+\sqrt{67})/2\approx 9.09$ at SODA 2023. For arbitrary opening costs,
+the local search of Bansal, Garg and Gupta~\cite{BGG} gives the benchmark
+of $5$ at local optimality, with the usual $5+\varepsilon$ polynomial
+stopping guarantee. We obtain a factor below five against the LP itself.
+
+\begin{theorem}\label{main}
+For explicitly listed unit clients in a rational metric, nonnegative rational
+opening costs and nonuniform nonnegative integer hard capacities, a deterministic
+polynomial-time algorithm detects infeasibility or returns an integral solution
+of cost at most
+\[
+             K\,\OPT_{\MFN}\le K\,\OPT,\qquad K=117/25=4.68.
+\]
+Here $\OPT$ is the integral optimum and $\OPT_{\MFN}$ is the MFN optimum.
+Each site opens at most once and no capacity is exceeded.
+\end{theorem}
+
+\subsection*{Proof Overview}
+A scaled maximum flow identifies a set of saturated large sites.
+We fill them at minimum cost and use alternating paths for the remaining clients.
+Reversing a fill edge saves its cost, but only up to the amount actually assigned.
+Before moving any small-site load, we let each client try cheap direct offers.
+A site opened this way reserves room for both direct and residual service.
+Only sites left closed contribute to the transfer budget. Their shared clients
+guide the choice of a receiver, so the triangle inequality charges each move
+to two existing connections.
+We weight each client's transfer by the fraction its offers left unserved,
+while testing how much flow can be discarded in the original units.
+This separates the cost of moving demand from the cost of opening a site.
+A backward recursion fixes the shared opening decisions by rational conditional
+expectation. The fee and connection bounds then meet at $117/25=4.68$.
+
+\paragraph{Scope.}
+Section~\ref{gaps} gives $2\le\mathrm{gap}_{\MFN}\le 4.68$ and shows
+that the supremum is two when $d(i,j)=d_i+h_j$ with nonnegative terms.
+The exact general MFN gap remains open. The running time counts clients
+individually. Obtaining the same guarantee in time polynomial in the
+input length for binary-encoded client multiplicities remains open here,
+since expansion can require exponentially many clients.
+
+\section{Residual flow tests}\label{tests}
+
+Let $D$ be the set of $n$ clients and $F$ the set of $m$ sites.
+Site $i$ costs $f_i$ to open and has capacity $u_i$. A solution assigns
+each client $j$ to one open site $i$ at cost $d(i,j)$, where $d$ is a
+metric on $F\cup D$. We minimize total fees plus assignment cost.
+We allow ties and the proof also allows coincident points.
+Empty demand costs zero. Delete sites of capacity zero and truncate all
+remaining capacities at $n$. Feasibility is equivalent to $u(F)\ge n$,
+where $u(T)=\sum_{i\in T}u_i$. Henceforth $m,n\ge1$ and the instance is feasible.
+
+For variables $0\le x_{ij},y_i\le1$ write the objective as $F_y+C_x$, where
+\[
+ F_y=\sum_i f_i y_i,\qquad
+ C(L,V)=\sum_{i\in L,\,j\in V}d(i,j)x_{ij},\qquad C_x=C(F,D).
+\]
+The flow tests below suffice together with the box constraints.
+In particular we need no separate assignment inequalities on $x$.
+
+\subsection{The relaxation and a finite family of tests}
+
+In the MFN relaxation of An, Singh and Svensson~\cite{ASS}, a partial
+assignment $g'\ge0$ has client sums at most one and site sums at most
+$u_i$. Write $\rho_j=1-\sum_i g'_{ij}$. For every such $g'$, client $s$
+must be able to send $\rho_s$ units of its own commodity to its sink.
+Arcs $j\to i$ have capacity $x_{ij}$ and arcs $i\to j$ have capacity
+$g'_{ij}$. Site $i$ has an exit of capacity
+$y_i(u_i-\sum_j g'_{ij})$ followed by an arc to each sink $s$ of capacity
+$\rho_s y_i$. Capacities are shared across commodities. Each test has
+its own flow variables.
+
+We use a finite relaxation $\master$ of MFN. For each $R\subseteq D$ and
+$T\subseteq F$ with $u(T)\le |R|$, choose a minimum-cost assignment $g$
+of distinct clients in $R$ to fill every slot of $T$. Ignore $x$ when
+computing this \emph{fill}. Break ties lexicographically from the instance
+alone. Write $G$ for its cost and $W=R\setminus\dom g$ for the unassigned
+clients, called \emph{starts}.
+
+The block indexed by $(R,T)$ sends one unit from each $s\in W$ to
+sites outside $T$. Use only the clients in $R$, with forward arcs $j\to i$
+of capacity $x_{ij}$ and reverse arcs $g(j)\to j$ of capacity one.
+Sites outside $T$ are terminals. Require nonnegative flows, conservation
+at intermediate nodes, shared arc capacities and terminal deliveries
+$z_{is}$ satisfying
+\begin{equation}\label{term}
+ z_{is}\le y_i,\qquad
+ \sum_{s\in W}z_{is}\le u_i y_i\qquad(i\notin T).
+\end{equation}
+The forward capacities give the further bound
+$\sum_s z_{is}\le\sum_{j\in R}x_{ij}$.
+The polytope $\master$ consists of box points admitting flows in every block.
+
+\begin{lemma}\label{comparison}
+The minimum over $\master$ is at most $\OPT_{\MFN}$ on the original
+instance, and $\OPT_{\MFN}\le\OPT$.
+\end{lemma}
+\begin{proof}
+Extend the fill by zero and take this partial assignment in MFN. Decompose
+the flow into paths and cycles and keep just the paths starting in $W$.
+Sites in $T$ have no exit, sites outside $T$ have no reverse arcs, and
+no reverse arc enters a client outside $R$. Suppressing the exits gives
+the block with both bounds in~\eqref{term}. If a site truncated from
+above $n$ belongs to $T$, then $W$ is empty. Outside $T$ its new total
+bound follows by summing the per-start bounds. A deleted site could
+neither exit nor send reverse flow. Restriction thus gives a point of
+no greater cost.
+
+Conversely, take the incidence vectors of an integral solution. For an
+integral partial assignment, at each site pair as many clients of the
+solution as possible injectively with clients assigned there by the
+partial assignment. Follow the solution from each unassigned client.
+At a paired arrival return to the paired client and continue, and at an
+unpaired arrival exit. The successor map is injective and no start is
+in its image. The walks therefore terminate and have disjoint client
+sets, even if a site repeats. The number of unpaired arrivals is bounded
+by the residual capacity at each open site, and the per-commodity exit
+bound holds. For a fractional partial assignment, use integrality of the
+bipartite transportation polytope to decompose it into integral ones.
+For fixed $x,y$, all flow bounds and demands are affine in the partial
+assignment, so the same convex combination of flows works.
+\end{proof}
+
+\subsection{Selecting one block}\label{select}
+
+We use the threshold partition and scaled matching approach
+of~\cite{Kao}. The opening threshold $a$ and the loss allowance $b$
+will play distinct roles. Set
+\[
+ a=1/K,\quad b=12/25,\quad t=1-b=13/25,\quad
+ \alpha=1/t=25/13,\quad \eta=1/1000.
+\]
+Open the large sites $U=\{i:y_i\ge a\}$ and put $I=F\setminus U$.
+Compute a maximum flow from a source through clients to $U$ and then to
+a sink, with successive bounds $1,\alpha x_{ij},u_i$. Let $R,T$ be the
+clients and sites reachable from the source in the residual network.
+Put $E=D\setminus R$ and $H=U\setminus T$.
+
+Every site in $T$ is saturated, and no flow enters it from $E$ since
+the reverse arc would make that client reachable. Thus $u(T)\le |R|$.
+The flow into $T$ gives a fractional fill. Transportation integrality
+bounds the cost of the minimum fill by
+\begin{equation}\label{fill}
+                         G\le\alpha C(T,R).
+\end{equation}
+Every client in $E$ is fully served by $H$. Keep this service at cost
+at most $\alpha C(H,E)$. All arcs from $R$ to $H$ are saturated.
+Discarding the flow on $R$ therefore leaves at least
+$\alpha\sum_{j\in R}x_{ij}$ space at each $i\in H$, enough for
+$\alpha$ times its block delivery.
+
+Test the selected block. Failure gives a separating inequality
+(Section~\ref{oracle}). On success install the fill on $T$ and decompose
+the block flow into simple paths, discarding circulations. For each path
+$P$ write $v_P$ for its mass, $s(P)$ and $i(P)$ for its endpoints,
+$A_P$ for the sum of forward lengths into $T$, $B_P$ for the sum of
+reverse lengths and $D_P$ for the last forward length.
+
+\begin{lemma}[Whole-path comparison]\label{path}
+Every such path satisfies
+\begin{equation}\label{length}
+  B_P\le A_P,\qquad d(s(P),i(P))\le A_P+B_P+D_P\le 2A_P+D_P.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Replace the reversed fill edges by the forward edges entering $T$
+on this path. The start was free, all visited clients are distinct,
+and the last displaced client becomes free. Each site keeps its slot
+count. Minimality of the fill gives $A_P-B_P\ge0$. The remaining
+inequalities follow by the triangle inequality.
+\end{proof}
+A single reverse step can cost more than the preceding forward step.
+The comparison uses the entire exchange.
+
+\section{Direct service and capacity reservation}\label{offers}
+
+We first describe the rounding as if each small site made an independent
+opening decision. Section~\ref{expect} fixes all decisions deterministically
+before the transfer begins. The decision is shared by every start.
+
+\subsection{Paying for a small site once}
+
+For $i\in I$ set
+\[
+ c_i=\min\{b,t-\eta-y_i\},\qquad
+ p_i=\frac{y_i(Kc_i-1)}{c_i-y_i}.
+\]
+Since $b>a$ and $t-\eta>2a$, we have $c_i>a>y_i$.
+Thus $0\le p_i<1$, with $p_i>0$ when $y_i>0$, and
+\begin{equation}\label{fee}
+                 p_i+(1-p_i)y_i/c_i=K y_i .
+\end{equation}
+Let $O_i$ be a Bernoulli indicator of mean $p_i$ and let
+$L=\{i\in I:O_i=1\}$, $N=I\setminus L$. A site in $L$ opens now
+at price $f_i$. A site in $N$ contributes $f_i y_i/c_i$ to a common
+budget for later openings. Equation~\eqref{fee} prices these two
+mutually exclusive uses. A site with $y_i=0$ has no terminal mass.
+
+\subsection{Offers in increasing order of cost}
+
+For each start $s$ write $r_s=\sum_{i\in I}z_{is}$ and abbreviate
+$r=r_s$ within a calculation for $s$. Use the paths to $H$ at factor
+\[
+ h_s=\begin{cases}
+   1/(1-r) & r\le b,\\
+   \alpha & r>b .
+ \end{cases}
+\]
+This lies in $[1,\alpha]$. When $r\le b$ it supplies the entire unit,
+and we put $w_s=0$ and make no offers. Otherwise the remaining demand is
+$\delta_s=1-\alpha(1-r)=\alpha(r-b)$. Define
+\[
+ V_{is}=\sum_{P:\,s\to i}v_P(2A_P+D_P),\qquad
+ V_s=\sum_{i\in I}V_{is},\qquad
+ \lambda=3\alpha-1=62/13 .
+\]
+We use these path costs for all starts. For $r>b$, site $i$ with
+$z_{is}>0$ can serve the entire remainder at cost at most
+$d^*_{is}=\delta_s V_{is}/z_{is}$ by~\eqref{length}.
+List sites with $d^*_{is}\le\lambda V_s$ in increasing price order,
+breaking ties by index. The cutoff is the cost allowance for leaving
+the entire remainder to the transfer. Set
+\[
+ \beta_s=\begin{cases}
+    259/100 & b<r\le9/10,\\
+    47/20 & 9/10<r\le1,
+ \end{cases}
+ \qquad e_{is}=\frac{\beta_s z_{is}}{p_i}
+ \quad\text{for listed sites}.
+\]
+Set $e_{is}=0$ elsewhere. The smaller rate for high $r$ reserves
+more room when the direct demand can be close to one.
+
+Begin with a remaining fraction of one. At site $i$ reduce the current
+fraction by $O_i e_{is}$ times its value just before this offer.
+Write $l_{is}$ for the decrease, zero off the list. Send $\delta_s l_{is}$
+directly from $s$ to $i$. The final fraction and the weight used in
+the transfer are
+\begin{equation}\label{weight}
+ P_s=1-\sum_i l_{is}=\prod_{i\in I}(1-O_i e_{is}),\qquad
+ w_s=\alpha P_s .
+\end{equation}
+The residual service required is $\delta_s P_s=w_s(r-b)$.
+
+\subsection{Room for the paths that remain}
+
+The direct offer cannot use the full share $z_{is}/y_i$ of a site's
+capacity. For example, if $u_i=1$ and two starts each have
+$z_{is}=y_i/2$, giving each half a unit leaves no room for either
+start's residual path flow. We reserve space for the largest possible
+residual load even when a direct offer succeeds.
+
+\begin{lemma}\label{reserve}
+For $r_s>b$ and $y_i>0$,
+\begin{equation}\label{room}
+  e_{is}\le z_{is}/y_i\le1,\qquad
+  \delta_s e_{is}+\alpha z_{is}\le z_{is}/y_i .
+\end{equation}
+Consequently the combined direct service and residual load
+$\delta_s l_{is}+w_s z_{is}$, summed over these starts, fit at each $i\in L$.
+\end{lemma}
+\begin{proof}
+For an unlisted site use $\alpha y_i<1$. For a listed site write
+$y=y_i$, $c=c_i$ and let $R_0$ be the upper endpoint $9/10$ or $1$
+of the rate interval. Put $\Delta=\alpha(R_0-b)$. Since
+$\delta_s\le\Delta$, the required bounds follow from~\eqref{term} and
+\begin{equation}\label{rate}
+ \frac{Kc-1}{c-y}\ge\beta_s,\qquad
+ \frac{Kc-1}{c-y}\frac{1-\alpha y}{\Delta}\ge\beta_s .
+\end{equation}
+For completeness, write $c=c_0-jy$ with $(c_0,j)$ equal to $(b,0)$
+or $(t-\eta,1)$. For $(h,w)=(1,0)$ and $(1/\Delta,\alpha/\Delta)$,
+clearing the positive denominator gives
+\[
+ (Kc-1)(h-wy)-\beta_s(c-y)=C+Dy+Gy^2,
+\]
+where $C=(Kc_0-1)h-\beta_s c_0$,
+$D=\beta_s(j+1)-Kjh-(Kc_0-1)w$ and $G=Kjw$.
+Substitution gives $\min\{C,C+Da\}\ge3/1000$ in the six linear cases.
+In the two quadratic cases $G>0$ and $4GC-D^2$ exceeds $2$ for
+$R_0=9/10$ and $9/100$ for $R_0=1$. This proves~\eqref{rate}
+on $[0,a]$. In particular $0\le l_{is}\le e_{is}$ and $w_s\le\alpha$.
+Sum~\eqref{room} and use $\sum_s z_{is}\le u_i y_i$.
+\end{proof}
+
+\section{Transferring service from sites left closed}\label{transfer}
+
+Fix any outcome of the indicators. A column $s$ with $w_s>0$ needs
+$w_s(r_s-b)$ units. We may discard up to $b$ units of its original terminal mass.
+Thus the deletion test uses unweighted mass, even for very small $w_s$.
+
+To find a cheap receiver, imagine drawing two sites independently from
+the same active column in proportion to their remaining masses. Summing
+these pair weights over columns gives a symmetric matrix. Its two
+marginals will pay for the two legs of each move through the start.
+
+\begin{lemma}[Weighted transfer]\label{pivot}
+One can retain $0\le k_{is}\le z_{is}$ on $N$ and route $w_s k_{is}$
+from $i$ to receivers $J\subseteq N$ with splitting. The intersite
+movement cost $M$ and loads satisfy
+\begin{align}
+ \sum_{i\in N}(z_{is}-k_{is})&\le b &&(w_s>0),\label{loss}\\
+ \text{load received at }p&\le u_p &&(p\in J),\label{receive}\\
+ \sum_{p\in J}f_p+M
+ &\le\sum_{i\in N} f_i y_i/c_i+
+           2\sum_{i\in N,\,s}w_s k_{is}d(i,s). \label{movement}
+\end{align}
+At most $|N|$ deterministic selections suffice.
+\end{lemma}
+\begin{proof}
+Initialize $m_i=1$, $k_{is}=0$ and activate all positive-weight columns.
+Whenever $r'_s=\sum_{i\in N}m_i z_{is}\le b$, delete column $s$
+permanently and discard its remainder. Over active columns put
+\[
+ X_{is}=w_s m_i z_{is},\quad Y_i=m_i y_i,\quad
+ W_i=\sum_s X_{is}\le\alpha u_iY_i,\quad
+ C_i=\sum_s X_{is}d(i,s),\quad b_i=Y_i/c_i .
+\]
+Ignore empty rows and stop if none remain. For each candidate $p$
+propose moving fraction $\sigma_i^p$ of row $i$ to $p$, where
+\[
+ Q_{pi}=\sum_s\frac{X_{ps}X_{is}}{w_s r'_s},\qquad
+ \sigma_i^p=\frac{Q_{pi}}{b_p W_i}\quad(i\ne p),\qquad
+ \sigma_p^p=1 .
+\]
+For each active column, $\sum_i X_{is}=w_s r'_s$, so $Q$ has row
+and column sums $W$. Also $X_{ps}/(w_s r'_s)\le Y_p/b\le b_p$.
+Thus $Q_{pi}\le b_p W_i$ even on the diagonal. All fractions are in
+$[0,1]$. The proposed load satisfies
+\begin{equation}\label{slack}
+ \sum_i \sigma_i^p W_i\le W_p+W_p/b_p
+ \le\alpha(Y_p+c_p)u_p\le\alpha(t-\eta)u_p .
+\end{equation}
+Here $Y_p\le y_p$ and $c_p$ stays fixed. With $V'_i=f_i b_i+2C_i$,
+some candidate satisfies
+\begin{equation}\label{average}
+ f_p+\sum_i d(i,p)\sigma_i^p W_i\le\sum_i\sigma_i^p V'_i .
+\end{equation}
+Indeed, weight the proposed inequalities by $b_p$ and sum over $p$.
+The left side becomes $\sum_p b_p f_p+\sum_{p,i}d(i,p)Q_{pi}$, since
+the diagonal moves cost zero. Expanding $Q$ and using
+$d(i,p)\le d(i,s)+d(s,p)$ bounds the second sum by $2\sum_i C_i$.
+On the right each $V'_i$ has multiplier at least
+$\sum_p Q_{pi}/W_i=1$. Select the first candidate satisfying~\eqref{average}.
+
+\emph{Keeping the arithmetic small.}
+Keep all multipliers on the grid of step $1/(1000mn)$.
+Set $m'_p=0$. For $i\ne p$ round $m_i(1-\sigma_i^p)$ to a neighboring
+grid value $m'_i$ in $[0,m_i]$. Choose the direction so that replacing
+$\sigma_i^p$ by $\sigma_i=1-m'_i/m_i$ does not increase the left side
+minus the right side of~\eqref{average}. With the old data fixed, this
+difference is affine in each new multiplier, so one of the two directions
+works. The added load is bounded by
+\[
+       \frac{\sum_{i,s}w_s z_{is}}{1000mn}
+       \le \alpha\eta \le \alpha\eta u_p .
+\]
+Together with~\eqref{slack} this proves~\eqref{receive}.
+
+\emph{Accounting.}
+Open $p$ and send $w_s(m_i-m'_i)z_{is}$ of each active entry to $p$,
+adding $(m_i-m'_i)z_{is}$ to $k_{is}$. Update the multipliers and
+repeat. Each receiver is exhausted, and every column loses mass only
+upon deletion, proving~\eqref{loss}. The fee terms in~\eqref{average}
+telescope because $\sigma_i f_i b_i=(m_i-m'_i)f_i y_i/c_i$.
+The terms $2\sigma_i C_i$ charge only retained mass. Summing proves
+\eqref{movement}, including the case of no active columns.
+\end{proof}
+
+\section{From path flow to an assignment}\label{assignment}
+
+We next bound the cost for a fixed opening outcome. There are two
+distinct uses of a path. It can alter the fill, which recovers the cost
+of reversed edges, or it can certify the length of a direct connection.
+Only the first use consumes reverse capacity.
+
+\subsection{Scaling the retained paths}
+
+For $i\in L$ put $k_{is}=z_{is}$. For $w_s>0$ we have
+\[
+ q_s=\sum_{i\in I} k_{is}\ge r_s-b>0,\qquad
+ \theta_s=\frac{\delta_s P_s}{q_s}
+          =\frac{w_s(r_s-b)}{q_s}\le w_s
+\]
+by~\eqref{loss}. Set $\theta_s=0$ when $w_s=0$.
+For a path from $s$ to $i\in I$ retain mass
+$v'_P=v_P k_{is}/z_{is}$ if $w_s>0$ and zero otherwise.
+On paths to $H$ retain $v'_P=v_P$. Write $\gamma=\theta_s$ for
+small terminals and $\gamma=h_s$ for terminals in $H$.
+
+Start with the fill, the kept service of $E$, and the direct offers.
+On path $P$ exchange $v'_P\min\{1,\gamma\}$, adding this amount on
+all forward arcs and subtracting it on reverse fill edges. Send the
+extra amount $v'_P(\gamma-1)_+$ directly from $s$ to the terminal.
+Even if paths share a fill edge, the total subtraction is at most its
+original load by the shared reverse bound. The exchanges preserve each
+filled client's service and each load in $T$. No start occurs internally.
+For $r_s>b$ the service of $s$ is
+\[
+        \alpha(1-r_s)+\delta_s(1-P_s)+\delta_s P_s=1 ,
+\]
+and otherwise $h_s(1-r_s)=1$.
+
+The space reserved in Section~\ref{select} suffices at $H$, and
+Lemma~\ref{reserve} gives feasibility at $L$. Each $i\in N$ now has
+provisional load $\sum_s\theta_s k_{is}\le\sum_s w_s k_{is}$.
+Pool the service at $i$ and distribute it within the amounts recorded
+from $i$ to each receiver by Lemma~\ref{pivot}. The actual client on
+a last edge can differ from the start. Pooling works because the service
+is divisible and moving any client's service from $i$ to $p$ increases
+its unit cost by at most $d(i,p)$. The total increase is at most $M$.
+The resulting fractional assignment uses only $U\cup L\cup J$ within
+their capacities. For these openings, minimum-cost transportation gives
+an integral assignment of no greater cost.
+
+\subsection{Charging the exchanges}
+
+Suppress path subscripts on lengths. The exchange costs $A-B+D$ per
+unit, and the extra direct connection costs at most $A+B+D$. Thus the
+increase for a path is at most
+\begin{equation}\label{exchange}
+       v'_P\big[\gamma(A+B+D)-2\min\{1,\gamma\}B\big].
+\end{equation}
+For $i(P)\in H$ this is at most $\alpha v_P(A+D)$ since
+$1\le h_s\le\alpha<2$. For small terminals with $r_s>b$, use
+$\min\{1,\theta_s\}\ge\theta_s/\alpha$. The coefficient
+$A+B+D-2B/\alpha$ is nonnegative by Lemma~\ref{path}, so we can
+upper bound $\theta_s$ by $w_s$. Include the allowance
+$2w_s v'_P d(s,i)$ from~\eqref{movement}, even for $i\in L$ where
+no transfer occurs. The combined bound is
+\begin{align}
+ w_s v'_P[3(A+B+D)-2B/\alpha]
+ &\le w_s v_P[(6-2/\alpha)A+3D]\notag\\
+ &= P_s v_P[\lambda(2A+D)+D].\label{combined}
+\end{align}
+For $r_s\le b$ small-terminal paths contribute zero.
+
+Restricting the inner sums to listed offers, define the potential
+\begin{equation}\label{potential}
+ \Phi=\sum_{i\in I} f_i\big[O_i+(1-O_i)y_i/c_i\big]
+       +\sum_{s:\,r_s>b}\left(\sum_i l_{is}d^*_{is}
+                                    +P_s\lambda V_s\right).
+\end{equation}
+Each direct offer costs at most $l_{is}d^*_{is}$.
+Bounding $P_s$ by one only for the last $D$ in~\eqref{combined},
+we obtain the bound
+\begin{equation}\label{outcome}
+\begin{split}
+ \cost\ \le{}&\sum_{i\in U}f_i+G+\alpha C(H,E)\\
+ &+\alpha\sum_{P:\,i(P)\in H}v_P(A_P+D_P)
+      +\sum_{P:\,i(P)\in I}v_P D_P+\Phi .
+\end{split}
+\end{equation}
+All terms outside $\Phi$ are independent of the opening decisions.
+
+\section{Fixing the opening decisions}\label{expect}
+
+The expression $\Phi$ was chosen so that each start contributes a
+sequence of prices followed by a penalty. The decisions for different
+starts may be strongly correlated. Within one list, however, each
+site appears just once.
+
+\begin{lemma}\label{expbound}
+Let $\ell=(K-\alpha)/2=448/325$. For the independent site decisions,
+\begin{equation}\label{bound}
+             \EE\Phi\le K\sum_{i\in I} f_i y_i+\ell\sum_s V_s .
+\end{equation}
+One can choose the indicators deterministically to attain this bound.
+\end{lemma}
+\begin{proof}
+Equation~\eqref{fee} gives the expected fee term. For a start with
+$r=r_s>b$, compute the expected cost backwards from $\lambda V_s$.
+At each listed offer replace the current value $v$ by
+\begin{equation}\label{backward}
+      q d^*_{is}+(1-q)v,\qquad q=p_i e_{is}=\beta_s z_{is}.
+\end{equation}
+Independence of an indicator from the rest of its list gives this
+recursion. The later prices and the penalty are at least $d^*_{is}$,
+so $v\ge d^*_{is}$. Replacing $q$ by $1-\exp(-\beta_s z_{is})\le q$
+can only increase the value. Make these replacements first, then append
+all omitted positive entries in price order just before the penalty,
+using the same exponential rule. Their prices exceed the penalty, so
+this also gives an upper bound.
+
+Write $\beta=\beta_s$. Partition $[0,r]$ into consecutive intervals
+of lengths $z_{is}$ in price order, and let $d^*(x)$ be the corresponding
+step function. The new weight of an offer with interval $[u,v]$ is
+$e^{-\beta u}-e^{-\beta v}$, since the preceding survival factors
+multiply to $e^{-\beta u}$. Thus the bound for this start is
+\[
+ \int_0^r d^*(x)\,\beta e^{-\beta x}\,dx
+              +e^{-\beta r}\lambda V_s .
+\]
+The price increases and the density decreases. Integrating
+$(d^*(x)-d^*(y))(e^{-\beta x}-e^{-\beta y})\le0$ over the square
+shows that the integral is at most the mean price $\delta_s V_s/r$
+times $1-e^{-\beta r}$. It therefore suffices to prove
+\begin{equation}\label{envelope}
+ H_\beta(r)=\alpha(1-b/r)(1-e^{-\beta r})+\lambda e^{-\beta r}
+       \le\ell .
+\end{equation}
+
+\emph{An interval certificate.}
+Multiplying $\ell-H_\beta(r)$ by $r e^{\beta r}$ gives
+\[
+ [\alpha b+(\ell-\alpha)r]e^{\beta r}
+                   -[\alpha b+(\lambda-\alpha)r].
+\]
+The first bracket is positive even at its minimum $r=1$.
+Replace the exponential by its lower bound
+$\sum_{j=0}^5(\beta r)^j/j!$ and call the resulting polynomial $F_\beta(r)$.
+On $[l,h]$ put
+$Q(x)=(1+x)^6 F_\beta((l+hx)/(1+x))$.
+The entries below are $\lfloor 10^6[x^k]Q(x)\rfloor$ in increasing
+degree, obtained by expanding each $r^j$ as $(l+hx)^j(1+x)^{6-j}$
+after clearing denominators.
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+$[l,h]$ & $\beta$ & $k=0$ & 1 & 2 & 3 & 4 & 5 & 6\\
+\midrule
+$[.48,.90]$ & $2.59$ & 440 & 488604 & 2887569 & 6649658 & 7441583 & 4022556 & 828321\\
+$[.90,1]$ & $2.35$ & 28484 & 234041 & 726424 & 1129558 & 942822 & 403345 & 69213\\
+\bottomrule
+\end{tabular}
+\end{center}
+All coefficients are positive. Taking $x\ge0$ covers $[l,h)$, and
+continuity gives the right endpoint. This proves~\eqref{envelope} and
+hence~\eqref{bound}.
+
+\emph{Conditional expectations.}
+Process sites in index order, fixing zero-probability indicators to zero.
+For each other site compute both conditional expectations of~\eqref{potential}
+and take the smaller one, breaking ties toward zero. Use~\eqref{backward}
+with the original rational $p_i e_{is}$, replacing $p_i$ by the chosen
+bit at each fixed site, and make the same substitution in the fee expectation.
+The previous value is a convex combination of the two new values.
+It never increases. The algorithm evaluates no exponential functions.
+\end{proof}
+
+\begin{proposition}[Rounding a passing point]\label{round}
+A box point passing the selected block yields a feasible integral
+solution of cost at most $K(F_y+C_x)$.
+\end{proposition}
+\begin{proof}
+Fix the indicators as in Lemma~\ref{expbound}, then perform the transfer
+and assignment. In~\eqref{outcome} use~\eqref{fill} and
+$\sum_{i\in U}f_i\le K\sum_{i\in U}f_i y_i$.
+A forward edge into $T$ receives an additional coefficient $\alpha$
+on paths ending in $H$ and $2\ell$ on paths ending in $I$.
+Their combined mass is bounded by its forward capacity. Since
+$2\ell\ge\alpha$, the total coefficient including the fill is at most
+$\alpha+2\ell=K$. The last edges and the service of $E$ give
+\begin{align*}
+ \cost &\le K F_y+K C(T,R)+\alpha C(H,E)+\alpha C(H,R)
+                    +(1+\ell) C(I,R)\\
+       &\le K(F_y+C_x).
+\end{align*}
+The four rectangles of site-client pairs are disjoint, and
+$1+\ell\le K$.
+\end{proof}
+
+\section{Finding a sufficiently cheap point}\label{oracle}
+
+Proposition~\ref{round} already bounds the gap by applying it to an
+optimum of $\master$. To obtain an algorithm, we need a passing point
+at sufficiently low cost. The distinction matters because a successful
+block test alone does not certify membership in $\master$.
+
+\subsection{A budget test}
+
+For a rational budget, first test the box and the objective inequality.
+At a point $p=(x,y)$ passing both, select $(R,T)$ as in Section~\ref{select}.
+Once this pair and its canonical fill are fixed, the block has the form
+\[
+                    A v\le b_0+D_0 p ,
+\]
+including signs and both directions of equalities. If infeasible, use
+Farkas' lemma to minimize $h^\top(b_0+D_0p)$ over
+\[
+        h\ge0,\qquad A^\top h=0,\qquad \mathbf1^\top h=1.
+\]
+There is a vertex minimizer of negative value. Then
+$h^\top(b_0+D_0p')\ge0$ separates $p$ and holds at every $p'\in\master$,
+even when $p'$ selects another pair. If feasible, a rational LP solver
+returns a polynomial-size witness, and we round immediately.
+
+\paragraph{Size of a description.}
+Let $S=20(m+n+1)^4$. The dimension of $\master$ and the numbers of
+rows and variables in a block are each less than $S-1$. Indeed, there
+are at most $n$ commodities with at most $nm+n$ arcs and $m$ terminal
+variables each, together with node balances, signs and capacity bounds.
+The entries of $A$ are $0,\pm1$, and the right-hand coefficients are
+integers of magnitude at most $n$. By Cramer's rule each vertex multiplier
+has numerators and a common denominator bounded in magnitude by $S!$.
+Clearing this denominator gives projected inequalities with integer
+coefficients bounded by $B_0=S^2 S!$. Taking all multiplier vertices
+for all blocks and the box gives a finite description. Every vertex of
+$\master$ thus has a common coordinate denominator at most
+\[
+                         L_0=S! B_0^S .
+\]
+The bounds have polynomial bit length. The budget adds one inequality
+of known encoding length.
+
+\paragraph{Stopping upon success.}
+Apply the oracle-polynomial reduction from strong optimization to strong
+separation for well-described rational polyhedra
+\cite[Theorem~6.4.9]{GLS}, with zero objective for feasibility. This
+also covers lower-dimensional feasible sets. Imagine a full oracle
+that checks the remaining blocks after the selected one passes.
+Until the first pass our answers are precisely those of this oracle.
+Stop at that pass. The bounds on query sizes, query count and work
+outside the oracle apply to this prefix regardless of the cost of the
+unexecuted checks. If the reduction returns a feasible point without
+querying it, run the selected test there as well. Thus failure certifies
+emptiness of the full budget polytope. Success gives an integral
+solution within $K$ times the budget and requires no claim of full
+separation for MFN.
+
+\subsection{Removing the budget error}
+
+Scale the costs by a common multiple of all objective denominators,
+so every integral solution has integer cost. Let $P^\star$ be the scaled
+minimum over $\master$. Its denominator is at most $L_0$ by the vertex
+bound. Take an integer upper bound $U_0$ from any integral solution
+and put $N_0=118L_0+1$.
+
+Bisect integer indices for budgets $j/N_0$, starting at $-1$ and
+$N_0 U_0$. The lower endpoint is infeasible and the upper must succeed
+by Lemma~\ref{comparison}. On success store the solution and lower
+the upper index. Only a certified failure raises the lower index.
+Consequently the lower budget stays strictly below $P^\star$, even if
+successes below $P^\star$ are nonmonotone. At adjacent indices the
+stored solution has integer cost $Z$ satisfying
+\[
+ Z\le K(P^\star+1/N_0)< KP^\star+1/(25L_0).
+\]
+Any positive $Z-KP^\star$ is at least $1/(25L_0)$, proving
+$Z\le KP^\star$ even when $P^\star=0$.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+The budget argument, Proposition~\ref{round} and Lemma~\ref{comparison}
+give the asserted cost. The bisection takes polynomially many calls.
+Lexicographic optimization on the optimal transportation face gives the
+canonical fill. Maximum flow, rational LP and final transportation are
+polynomial-time operations. Flow decomposition eliminates a bottleneck
+arc or exhausts a supply at each step.
+
+In~\eqref{backward} each start contributes a sum of polynomially many
+prefix products of polynomially many rational inputs. Recomputing
+conditional expectations from the original data and fixed bits thus
+keeps the bit lengths polynomial. In Lemma~\ref{pivot} only grid
+multipliers and the active sets are needed from previous steps to
+compute a move. Each move has a bounded number of layers of sums,
+products and quotients on polynomial-size inputs. Recording the
+portions and summing them at the end also has polynomial bit complexity.
+All choices can use fixed index orders for ties. Undoing the common
+cost scaling completes the proof.
+\end{proof}
+
+\section{Integrality gaps}\label{gaps}
+
+We use the supremum of integral optimum divided by fractional optimum
+over feasible instances with positive fractional optimum. The upper
+bounds also cover zero optima. In both examples below, $n\ge2$ and
+every pair of distinct points has distance one. All sites and clients
+are distinct.
+
+\subsection{Why individual facility configurations do not suffice}
+
+The natural LP requires unit column sums, $0\le x_{ij}\le y_i\le1$
+and row sums at most $u_i y_i$. Give two facilities capacities $n-1,n$
+and fees $0,n^2$. Open the first fully and the second to extent $1/n$,
+assigning each client in proportions $1-1/n,1/n$. The second site
+must receive at least one unit, so the fractional optimum is $2n$
+including service. The integral optimum is $n^2+n$, giving ratio
+$(n+1)/2$.
+
+The same example works if each site has its own distribution over
+closure and open configurations of at most $u_i$ clients, with unit
+marginal coverage at every client. Omit one uniformly chosen client
+at the first site. At the second, serve everybody with probability
+$1/n$ and close otherwise. More generally, these local distributions
+project exactly to the natural LP. At a positive opening decompose
+$x_i/y_i$ using integrality of
+$\{v\in[0,1]^n:\sum_j v_j\le u_i\}$, and give the resulting distribution
+total mass $y_i$. The converse follows by taking marginals. This
+argument is specific to independent descriptions at individual sites.
+
+\subsection{A lower bound for all MFN tests}\label{lower}
+
+\begin{proposition}\label{two}
+Both MFN and $\master$ have integrality gap at least two.
+\end{proposition}
+\begin{proof}
+Take $n$ facilities of capacity $n-1$, each of fee $n^2$, and set
+\[
+                y_i=1/(n-1),\qquad x_{ij}=1/n .
+\]
+By the convexity argument of Lemma~\ref{comparison} it suffices to
+check integral partial assignments. Suppose $k$ clients are assigned,
+$k_i$ at site $i$, leaving $r=n-k$ starts. If $r=0$ there is no flow
+to route. Initially send $1/n$ from each start to each facility.
+The exit at $i$ has capacity $1-k_i/(n-1)$ against arrival $r/n$.
+For $k=0$ all exits fit exactly. For $0<k<n$, excess requires
+$k_i>k(n-1)/n$, hence $k_i=k$ at a single site.
+
+In this case divert the excess $E_0=k/[n(n-1)]$ at that site equally
+among the $r$ starts, the $k$ reverse arcs to assigned clients and the
+$n-1$ other destinations. Each reverse arc carries $E_0/k\le1$.
+Each new forward arc carries $E_0/[k(n-1)]\le1/n$ and was unused
+because its client had already been assigned. The heavy site now
+exits exactly at its bound. At each other site the exit per start is
+\[
+          1/n+E_0/[r(n-1)]\le1/(n-1)
+\]
+since $k\le r(n-1)$. Total exit there is at most one since $r\le n-1$.
+
+The empty partial assignment in MFN and the block $(D,\varnothing)$
+in $\master$ force $\sum_i u_i y_i\ge n$ and $\sum_{ij} x_{ij}\ge n$.
+Both optima are therefore $n^3/(n-1)+n$. Two openings are necessary
+and sufficient integrally, at cost $2n^2+n$. The ratio tends to two.
+\end{proof}
+
+\subsection{Changing the fees or the metric on the minimum-opening face}
+
+The example above uses the least possible sum of openings for its
+capacities. The following bound explains why changing its metric or
+fees alone cannot produce a larger limiting gap on that face.
+
+\begin{proposition}
+Suppose $n\ge2$, every site has capacity $n-1$ and a point of $\master$
+satisfies $\sum_i y_i=n/(n-1)$. There is an integral solution of cost
+at most $2(n-1)F_y/n+C_x$. The supremum of the ratio against such
+points at fixed $n$ is $2(n-1)/n$.
+\end{proposition}
+\begin{proof}
+Filling any single site $i$ on all clients leaves one start, so
+$\sum_{p\ne i}y_p\ge1$ and $y_i\le1/(n-1)$. In the empty-fill block,
+the deliveries $z_{ij}\le x_{ij}$ have unit column sums, and each row
+sum is $(n-1)y_i$ since total fractional capacity is $n$. The matrix
+\[
+                      M_{ij}=(n-1)(y_i-z_{ij})
+\]
+is nonnegative with unit column sums and row sums $(n-1)y_i\le1$.
+Bipartite matching integrality gives a random injection of clients
+into sites with these marginals. Each matched site designates its
+matched client as the one client it will omit.
+
+Choose two distinct matched sites uniformly. Send each of their
+designated clients to the other site and assign each remaining client
+to either site with equal probability. Neither site serves its own
+designated client, so capacities hold. Given the matching, a matched
+site opens with probability $2/n$. For any client it does not omit,
+the conditional probability of service at that site is
+\[
+ \frac2n\left(\frac1{n-1}+\frac{n-2}{2(n-1)}\right)=\frac1{n-1}.
+\]
+Thus site $i$ opens with probability $2(n-1)y_i/n$ and serves $j$
+with probability $((n-1)y_i-M_{ij})/(n-1)=z_{ij}$. Taking expectations
+gives the cost bound. Letting the common fee in Proposition~\ref{two}
+tend to infinity at fixed $n$ gives sharpness.
+\end{proof}
+
+\subsection{Additive connection costs}
+
+\begin{theorem}\label{additive}
+If $d(i,j)=d_i+h_j$ for all site-client pairs, with $d_i,h_j\ge0$,
+the integrality gaps of both $\master$ and MFN are exactly two as
+suprema, allowing arbitrary fees and nonuniform hard capacities.
+\end{theorem}
+\begin{proof}
+Fix a point of $\master$. Write $X_i=\sum_j x_{ij}$. The empty-fill
+block implies $\sum_i x_{ij}\ge1$, so the objective covers the fixed
+client term $\sum_j h_j$. It remains to buy enough total capacity
+while paying for facility fees and site-dependent service.
+
+Open $A=\{i:y_i\ge1/2\}$ with provisional load limits
+$\min\{u_i,2X_i\}$. The fees and site-dependent costs here are at most
+$2\sum_{i\in A}(f_i y_i+d_i X_i)$. If the limits suffice, we need
+no other sites. Otherwise set
+\[
+ T=\{i\in A:u_i\le 2X_i\},\qquad r=n-u(T)>0,\qquad
+ B'=\sum_{i\in A\setminus T}2X_i<r .
+\]
+In the block $(D,T)$ the $r$ starts give
+\[
+           r\le\sum_{i\notin T}\min\{X_i,u_i y_i,r y_i\}.
+\]
+The contribution of $A\setminus T$ is at most $B'/2$.
+At sites with $0<y_i<1/2$ put $c'_i=\min\{X_i/y_i,u_i,r\}$ and
+ignore zero sizes. We obtain
+\[
+                  \sum_{i:\,0<y_i<1/2}2y_i c'_i\ge2r-B'.
+\]
+Treat site $i$ as an item of size $c'_i$ and cost $f_i+d_i c'_i$.
+Taking fraction $2y_i$ costs at most $2(f_i y_i+d_i X_i)$.
+A cheapest fractional purchase of size $2r-B'$ takes a prefix in
+increasing cost per unit size, with at most one fractional last item,
+by exchanging equal amounts of size. Dropping that fraction loses at
+most $r$ size, leaving at least $r-B'$. Opening the whole items now
+gives sufficient total load limits.
+
+These limits can be fractional. Assign demand fractionally within them,
+then solve integral transportation at the true capacities of the chosen
+sites. The cost cannot increase. This proves the upper bound of two,
+and Proposition~\ref{two} uses constant site-client distances, giving
+the matching lower bound.
+\end{proof}
+
+\section{Scope of the computational checks}\label{verification}
+
+The accompanying \texttt{verify.py} uses exact integer and rational
+arithmetic. Its \texttt{constants()} routine checks the eight polynomials
+in Lemma~\ref{reserve} by endpoint or discriminant tests and recomputes
+the fourteen coefficients for~\eqref{envelope} before flooring.
+These certificates cover the full parameter intervals.
+
+The remaining checks use finite instances. They include $46{,}208$
+fill comparisons, $185$ rounding runs, and enumeration of $6{,}144$
+opening patterns in selected tests of the conditional expectations.
+The script checks actual terminal reassignment and compares costs with
+an integral assignment solver. It tests $8{,}460$ integral partial
+assignments for Proposition~\ref{two} with $2\le n\le5$, the matching
+marginals on selected distributions, and $97$ additive-cost instances.
+It uses small LPs and enumeration. The general rounding guarantee and
+the polynomial-time oracle argument are analytic results. The script
+does not implement the general ellipsoid procedure or formally verify
+the proofs.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{9}
+
+\bibitem{ASS}
+Hyung-Chan An, Mohit Singh, and Ola Svensson.
+\href{https://doi.org/10.1137/151002320}{LP-based algorithms for capacitated facility location}.
+\emph{SIAM Journal on Computing} 46(1), 272--306, 2017.
+
+\bibitem{BGG}
+Manisha Bansal, Naveen Garg, and Neelima Gupta.
+\href{https://doi.org/10.1007/978-3-642-33090-2_13}{A 5-approximation for capacitated facility location}.
+In \emph{Algorithms -- ESA 2012}, Lecture Notes in Computer Science
+7501, 133--144. Springer, 2012.
+
+\bibitem{GLS}
+Martin Gr\"otschel, L\'aszl\'o Lov\'asz, and Alexander Schrijver.
+\emph{\href{https://doi.org/10.1007/978-3-642-97881-4}{Geometric Algorithms and Combinatorial Optimization}}.
+Algorithms and Combinatorics 2. Springer, 1988.
+
+\bibitem{Kao}
+Mong-Jen Kao.
+\href{https://doi.org/10.1137/1.9781611977554.ch40}{On the integrality gap of MFN relaxation for the capacitated facility location problem}.
+In \emph{Proceedings of the 2023 Annual ACM-SIAM Symposium on Discrete
+Algorithms (SODA)}, 1071--1089. SIAM, 2023.
+
+\end{thebibliography}
+\end{document}

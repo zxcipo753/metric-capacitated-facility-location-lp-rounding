@@ -1,0 +1,32 @@
+{
+  "title": "A Deterministic 4.68-Approximation for Hard-Capacitated Metric Facility Location by LP Rounding",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-28",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "We give a deterministic polynomial-time LP rounding algorithm for hard-capacitated metric facility location with explicitly listed unit clients, a rational metric, arbitrary nonnegative rational opening costs and nonuniform integer capacities. The solution costs at most 117/25 = 4.68 times the optimum of the multicommodity flow network relaxation of An, Singh and Svensson. Each facility opens at most once and every capacity is respected. The algorithm offers direct service before transferring demand, reserves capacity for both uses and charges the transfer budget only to sites left closed. Rational conditional expectations fix the opening decisions. The general MFN integrality gap lies between 2 and 4.68. For additive client-to-site distances its supremum is 2.",
+  "keywords": [
+    "capacitated facility location",
+    "approximation algorithms",
+    "LP rounding",
+    "multicommodity flow",
+    "integrality gap"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/metric-capacitated-facility-location-lp-rounding",
+      "scheme": "url",
+      "relation": "isSupplementedBy"
+    }
+  ]
+}
