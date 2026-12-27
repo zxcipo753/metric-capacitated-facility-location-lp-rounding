@@ -1,30 +1,46 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying preprint when using the results or verification code."
+message: "Please cite the accompanying preprint when using these results or the verifier."
+title: "Joint Transfers for Hard Capacitated Facility Location"
 type: software
-title: "A Deterministic 4.68-Approximation for Hard-Capacitated Metric Facility Location by LP Rounding"
-version: "1.0.1"
+version: "2.0.0"
 date-released: "2026-12-28"
 authors:
-  - given-names: Qian
-    family-names: Peng
-    email: qianpeng@student.unimelb.edu.au
+  - family-names: Peng
+    given-names: Qian
     orcid: "https://orcid.org/0009-0009-2486-2485"
-  - given-names: Peiwei
-    family-names: Wu
+    email: qianpeng@student.unimelb.edu.au
+  - family-names: Wu
+    given-names: Peiwei
     orcid: "https://orcid.org/0009-0008-3096-1669"
-repository-code: "https://github.com/zxcipo753/metric-capacitated-facility-location-lp-rounding"
+contact:
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+abstract: >-
+  Exact rational certificates and finite tests for a deterministic polynomial-time
+  approximation for metric facility location with nonuniform hard capacities.
+  The factors are 383/100 (3.83) against the aggregate LP, the destination-labelled
+  canonical LP and integral OPT, and 513/125 (4.104) against the ordinary
+  canonical LP and full MFN. Each opened site has one copy and all clients
+  are assigned integrally with zero capacity violation.
+keywords:
+  - capacitated facility location
+  - approximation algorithms
+  - LP rounding
+  - multicommodity flow
 preferred-citation:
-  type: unpublished
-  title: "A Deterministic 4.68-Approximation for Hard-Capacitated Metric Facility Location by LP Rounding"
+  type: article
+  status: preprint
+  title: "Joint Transfers for Hard Capacitated Facility Location"
   authors:
-    - given-names: Qian
-      family-names: Peng
-      orcid: "https://orcid.org/0009-0009-2486-2485"
-    - given-names: Peiwei
-      family-names: Wu
-      orcid: "https://orcid.org/0009-0008-3096-1669"
+    - family-names: Peng
+      given-names: Qian
+    - family-names: Wu
+      given-names: Peiwei
   year: 2026
-  month: 12
-  version: "1.0.1"
-  url: "https://github.com/zxcipo753/metric-capacitated-facility-location-lp-rounding"
-  notes: "Preprint"
+  date-published: "2026-12-28"
+  version: "2.0.0"
+  identifiers:
+    - type: doi
+      value: "10.5281/zenodo.25694599"
+      description: "Zenodo concept DOI for all versions of the preprint."

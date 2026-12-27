@@ -1,9 +1,9 @@
 {
-  "title": "A Deterministic 4.68-Approximation for Hard-Capacitated Metric Facility Location by LP Rounding",
+  "title": "Joint Transfers for Hard Capacitated Facility Location",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.1",
   "publication_date": "2026-12-28",
+  "version": "2.0.0",
   "creators": [
     {
       "name": "Peng, Qian",
@@ -14,20 +14,13 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "We give a deterministic polynomial-time LP rounding algorithm for hard-capacitated metric facility location with explicitly listed unit clients, a rational metric, arbitrary nonnegative rational opening costs and nonuniform integer capacities. The solution costs at most 117/25 = 4.68 times the optimum of the multicommodity flow network relaxation of An, Singh and Svensson. Each facility opens at most once and every capacity is respected. The algorithm offers direct service before transferring demand, reserves capacity for both uses and charges the transfer budget only to sites left closed. Rational conditional expectations fix the opening decisions. The general MFN integrality gap lies between 2 and 4.68. For additive client-to-site distances its supremum is 2.<p>Version 1.0.1 adds a partial Stage-1 Lean 4 companion archive (<code>metric-cfl-468-lean4-v101.tar.gz</code>, 138 audited root declarations checked across four independent kernel gates without custom axioms; see <code>SCOPE.md</code> inside the archive for the exact formalized vs. analytic boundary).</p>",
+  "description": "<p>We give a deterministic polynomial-time approximation for metric facility location with explicitly listed unit clients, nonnegative opening costs and nonuniform hard capacities. The solution opens each chosen site once and assigns all clients integrally with zero capacity violation.</p><p>The cost is at most 383/100 (3.83) times the optimum of an aggregate LP that permits a distance-weighted excess on reverse arcs. This implies the same factor against the destination-labelled canonical LP and the integral optimum. A separate run gives an unconditional factor of 513/125 (4.104) against the ordinary canonical LP and the full multicommodity flow relaxation of An, Singh and Svensson. The cheaper output satisfies both bounds.</p><p>The proof combines joint transfers at a variable demand scale with a reservation rule for shared opening decisions. Each run produces a polynomial-size LP certificate. Exact separation of the full exponential masters remains open. The release includes the LaTeX source and a standalone Python verifier.</p>",
   "keywords": [
     "capacitated facility location",
+    "hard capacities",
     "approximation algorithms",
     "LP rounding",
     "multicommodity flow",
-    "integrality gap",
-    "Lean 4"
-  ],
-  "related_identifiers": [
-    {
-      "identifier": "https://github.com/zxcipo753/metric-capacitated-facility-location-lp-rounding",
-      "scheme": "url",
-      "relation": "isSupplementedBy"
-    }
+    "deterministic algorithms"
   ]
 }
